@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // PHASE 3: Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Helper for basic string validation
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // Helper for basic number validation
+    function isValidNumber(val, min, max) {
+      return val is number && val >= min && val <= max;
+    }
+
+    // ENTITIES VALIDATION
+    function isValidUser(data) {
+      return data.keys().hasAll(['name']) && 
+             isValidString(data.name, 100) &&
+             (!('age' in data) || isValidNumber(data.age, 0, 150)) &&
+             (!('isSimpleMode' in data) || data.isSimpleMode is bool);
+    }
+
+    function isValidHealthRecord(data) {
+      return data.keys().hasAll(['id', 'type', 'date']) &&
+             isValidId(data.id) &&
+             data.type in ['pressure', 'glucose', 'weight', 'sleep'] &&
+             isValidString(data.date, 100) &&
+             (!('systolic' in data) || isValidNumber(data.systolic, 40, 300)) &&
+             (!('diastolic' in data) || isValidNumber(data.diastolic, 40, 200)) &&
+             (!('glucoseValue' in data) || isValidNumber(data.glucoseValue, 0, 1000));
+    }
+
+    function isValidMedication(data) {
+      return data.keys().hasAll(['id', 'name']) &&
+             isValidId(data.id) &&
+             isValidString(data.name, 200);
+    }
+
+    function isValidHydration(data) {
+      return data.keys().hasAll(['date', 'goal', 'consumed']) &&
+             isValidString(data.date, 100) &&
+             isValidNumber(data.goal, 0, 10000) &&
+             isValidNumber(data.consumed, 0, 10000);
+    }
+
+    function isValidCheckIn(data) {
+      return data.keys().hasAll(['date', 'status']) &&
+             isValidString(data.date, 100) &&
+             data.status in ['completed', 'skipped', 'pending'];
+    }
+
+    function isValidGoal(data) {
+      return data.keys().hasAll(['id', 'title', 'target', 'current', 'unit', 'type']) &&
+             isValidId(data.id) &&
+             isValidString(data.title, 100);
+    }
+
+    // RULES MATCHING
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    !incoming().diff(existing()).affectedKeys().hasAny(['isAdmin', 'role']);
+
+      match /records/{recordId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHealthRecord(incoming());
+        allow update: if isOwner(userId) && isValidHealthRecord(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /medications/{medicationId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMedication(incoming());
+        allow update: if isOwner(userId) && isValidMedication(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /hydration/{date} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidHydration(incoming());
+      }
+
+      match /checkins/{date} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidCheckIn(incoming());
+      }
+
+      match /goals/{goalId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidGoal(incoming());
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

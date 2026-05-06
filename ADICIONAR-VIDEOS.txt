@@ -1,0 +1,28 @@
+Para adicionar seus próprios vídeos e exercícios:
+
+1. Coloque o arquivo de vídeo na pasta `public/assets/`. Por exemplo, `public/assets/meuvideo.mp4`.
+2. Você pode colocar uma imagem para a capa na mesma pasta, como `public/assets/minhacapa.jpg`.
+3. Abra o arquivo `src/data/exercises.ts`.
+4. Adicione um novo objeto na lista `initialExercises` com as informações do seu exercício. Para exibir o seu vídeo e a capa que você colocou na pasta, configure as propriedades `thumbnail` e `videoUrl` usando o caminho relativo do arquivo.
+
+Por exemplo:
+```typescript
+  {
+    id: '8', // Escolha um id único
+    title: 'Meu Exercício Personalizado',
+    description: 'Descrição do meu próprio exercício.',
+    duration: '10 min',
+    level: 'Iniciante',
+    category: 'alongar',
+    thumbnail: '/assets/minhacapa.jpg', // Caminho da imagem de capa que você subiu
+    benefits: ['Benefício 1', 'Benefício 2'],
+    instructions: [
+      'Passo 1 do meu exercício.',
+      'Passo 2 com calma.'
+    ],
+    precautions: ['Aviso importante.'],
+    videoUrl: '/assets/meuvideo.mp4' // Caminho do vídeo de exercício que você subiu
+  }
+```
+
+Ao fazer isso, os exercícios locais aparecerão no aplicativo imediatamente na tela de atividades.

@@ -1,0 +1,2 @@
+Você pode colocar seus banners nesta pasta. 
+Para que o banner apareça na tela inicial, adicione uma imagem chamada 'banner.jpg' aqui.

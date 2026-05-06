@@ -1,0 +1,22 @@
+{
+  "name": "Fisio Saúde",
+  "short_name": "FisioSaude",
+  "description": "Aplicativo de acompanhamento de saúde e fisioterapia",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#117c6f",
+  "icons": [
+    {
+      "src": "/assets/Logo app fiso.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/Logo app fiso.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Patient data and application settings",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "hasHypertension": { "type": "boolean" },
+        "hasDiabetes": { "type": "boolean" },
+        "diabetesType": { "type": "string" },
+        "otherConditions": { "type": "array", "items": { "type": "string" } },
+        "allergies": { "type": "array", "items": { "type": "string" } },
+        "medications": { "type": "array", "items": { "type": "string" } },
+        "measuresPressure": { "type": "boolean" },
+        "measuresGlucose": { "type": "boolean" },
+        "practicesExercise": { "type": "boolean" },
+        "sleepQuality": { "type": "string" },
+        "waterGoal": { "type": "number" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactPhone": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "notes": { "type": "string" },
+        "thresholds": { "$ref": "HealthThresholds" },
+        "isSimpleMode": { "type": "boolean" },
+        "registrationComplete": { "type": "boolean" },
+        "onboardingComplete": { "type": "boolean" },
+        "profilePicture": { "type": "string", "description": "Base64 encoded profile image" }
+      }
+    },
+    "HealthThresholds": {
+      "title": "Health Thresholds",
+      "description": "Custom health limits for notifications",
+      "type": "object",
+      "properties": {
+        "systolicMax": { "type": "number" },
+        "diastolicMax": { "type": "number" },
+        "glucoseMax": { "type": "number" },
+        "glucoseMin": { "type": "number" }
+      }
+    },
+    "HealthRecord": {
+      "title": "Health Record",
+      "description": "A single health measurement log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["pressure", "glucose", "weight", "sleep"] },
+        "date": { "type": "string" },
+        "observations": { "type": "string" },
+        "systolic": { "type": "number" },
+        "diastolic": { "type": "number" },
+        "heartRate": { "type": "number" },
+        "glucoseValue": { "type": "number" },
+        "glucoseType": { "type": "string" },
+        "symptoms": { "type": "array", "items": { "type": "string" } },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "bmi": { "type": "number" },
+        "sleepTime": { "type": "string" },
+        "wakeTime": { "type": "string" },
+        "sleepQuality": { "type": "string" }
+      },
+      "required": ["id", "type", "date"]
+    },
+    "Medication": {
+      "title": "Medication",
+      "description": "Prescribed medication for the patient",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "dose": { "type": "string" },
+        "frequency": { "type": "string" },
+        "times": { "type": "array", "items": { "type": "string" } },
+        "duration": { "type": "string" },
+        "takenToday": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name"]
+    },
+    "Hydration": {
+      "title": "Hydration",
+      "description": "Daily water consumption log",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "goal": { "type": "number" },
+        "consumed": { "type": "number" }
+      },
+      "required": ["date", "goal", "consumed"]
+    },
+    "DailyCheckIn": {
+      "title": "Daily Check-in",
+      "description": "Daily summary of health status",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "pressureMeasured": { "type": "boolean" },
+        "pressureValue": { "type": "string" },
+        "glucoseMeasured": { "type": "boolean" },
+        "glucoseValue": { "type": "number" },
+        "feeling": { "type": "string" },
+        "symptoms": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["completed", "skipped", "pending"] }
+      },
+      "required": ["date", "status"]
+    },
+    "HealthGoal": {
+      "title": "Health Goal",
+      "description": "User objectives for health metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "target": { "type": "number" },
+        "current": { "type": "number" },
+        "unit": { "type": "string" },
+        "type": { "type": "string", "enum": ["pressure", "glucose", "water", "exercise", "checkin"] }
+      },
+      "required": ["id", "title", "target", "current", "unit", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stored user profile and main settings"
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": "HealthRecord",
+      "description": "Individual health logs"
+    },
+    "/users/{userId}/medications/{medicationId}": {
+      "schema": "Medication",
+      "description": "Medication schedule"
+    },
+    "/users/{userId}/hydration/{date}": {
+      "schema": "Hydration",
+      "description": "Daily hydration tracking"
+    },
+    "/users/{userId}/checkins/{date}": {
+      "schema": "DailyCheckIn",
+      "description": "Daily subjective health reports"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": "HealthGoal",
+      "description": "Personal health goals"
+    }
+  }
+}
